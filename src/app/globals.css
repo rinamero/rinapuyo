@@ -1,8 +1,25 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* ぷよ6色 */
+  --puyo-pink:   #FF85B3;
+  --puyo-yellow: #FFD93D;
+  --puyo-purple: #C084FC;
+  --puyo-brown:  #A0693A;
+  --puyo-blue:   #60A5FA;
+  --puyo-green:  #4ADE80;
+
+  /* グロー色 */
+  --glow-pink:   rgba(255,133,179,0.65);
+  --glow-yellow: rgba(255,217,61,0.65);
+  --glow-purple: rgba(192,132,252,0.65);
+  --glow-brown:  rgba(160,105,58,0.65);
+  --glow-blue:   rgba(96,165,250,0.65);
+  --glow-green:  rgba(74,222,128,0.65);
+
+  --cell-size: 44px;
+  --background: #fff8fb;
+  --foreground: #2d2040;
 }
 
 @theme inline {
@@ -12,15 +29,137 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), Arial, sans-serif;
+  overflow: hidden;
+}
+
+/* ===== ぷよ色スタイル（鮮やかな球体） ===== */
+[data-color="pink"] {
+  background: radial-gradient(circle at 32% 30%, #ffd6e8 0%, #FF85B3 55%, #e8608a 100%);
+  box-shadow: 0 0 14px var(--glow-pink), 0 4px 8px rgba(0,0,0,0.12), inset 0 2px 6px rgba(255,255,255,0.55);
+}
+[data-color="yellow"] {
+  background: radial-gradient(circle at 32% 30%, #fff3b0 0%, #FFD93D 55%, #e6b800 100%);
+  box-shadow: 0 0 14px var(--glow-yellow), 0 4px 8px rgba(0,0,0,0.12), inset 0 2px 6px rgba(255,255,255,0.55);
+}
+[data-color="purple"] {
+  background: radial-gradient(circle at 32% 30%, #e8d5ff 0%, #C084FC 55%, #9333ea 100%);
+  box-shadow: 0 0 14px var(--glow-purple), 0 4px 8px rgba(0,0,0,0.12), inset 0 2px 6px rgba(255,255,255,0.55);
+}
+[data-color="brown"] {
+  background: radial-gradient(circle at 32% 30%, #d4a06a 0%, #A0693A 55%, #6B3F1A 100%);
+  box-shadow: 0 0 14px var(--glow-brown), 0 4px 8px rgba(0,0,0,0.12), inset 0 2px 6px rgba(255,255,255,0.55);
+}
+[data-color="blue"] {
+  background: radial-gradient(circle at 32% 30%, #d0e8ff 0%, #60A5FA 55%, #2563eb 100%);
+  box-shadow: 0 0 14px var(--glow-blue), 0 4px 8px rgba(0,0,0,0.12), inset 0 2px 6px rgba(255,255,255,0.55);
+}
+[data-color="green"] {
+  background: radial-gradient(circle at 32% 30%, #c8fada 0%, #4ADE80 55%, #16a34a 100%);
+  box-shadow: 0 0 14px var(--glow-green), 0 4px 8px rgba(0,0,0,0.12), inset 0 2px 6px rgba(255,255,255,0.55);
+}
+
+/* ===== @keyframes ===== */
+@keyframes puyo-pop {
+  0%   { transform: scale(1);   opacity: 1; }
+  25%  { transform: scale(1.6); opacity: 1; filter: brightness(1.8); }
+  65%  { transform: scale(1.1); opacity: 0.5; }
+  100% { transform: scale(0);   opacity: 0; }
+}
+@keyframes puyo-land {
+  0%   { transform: scaleY(1); }
+  30%  { transform: scaleY(0.72) scaleX(1.25); }
+  65%  { transform: scaleY(1.08) scaleX(0.96); }
+  100% { transform: scaleY(1) scaleX(1); }
+}
+@keyframes chain-popup {
+  0%   { transform: translateY(14px) scale(0.3) rotate(-8deg); opacity: 0; }
+  35%  { transform: translateY(-6px) scale(1.3) rotate(4deg);  opacity: 1; }
+  65%  { transform: translateY(0) scale(1) rotate(0deg);       opacity: 1; }
+  100% { transform: translateY(-10px) scale(0.85);             opacity: 0; }
+}
+@keyframes board-gameover {
+  from { opacity: 1; filter: saturate(1) brightness(1); }
+  to   { opacity: 0.3; filter: saturate(0) brightness(0.7); }
+}
+@keyframes score-bump {
+  0%   { transform: scale(1); }
+  45%  { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes rainbow-shift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-6px); }
+}
+
+/* ===== アニメーションクラス ===== */
+.animate-puyo-pop   { animation: puyo-pop 0.4s ease-out forwards; pointer-events: none; }
+.animate-puyo-land  { animation: puyo-land 0.18s ease-out; }
+.animate-chain-popup{ animation: chain-popup 0.85s ease-out forwards; }
+.animate-board-gameover { animation: board-gameover 1s ease-out forwards; }
+.animate-score-bump { animation: score-bump 0.28s ease-out; }
+.animate-fade-in    { animation: fade-in 0.35s ease-out; }
+.animate-float      { animation: float 3s ease-in-out infinite; }
+
+/* ===== パネル: ポップかわいい白カード ===== */
+.pop-panel {
+  background: white;
+  border-radius: 20px;
+  border: 2.5px solid #ffd6ea;
+  box-shadow: 0 6px 24px rgba(255,133,179,0.14), 0 2px 8px rgba(0,0,0,0.06);
+}
+
+/* ===== レインボーボーダーフレーム ===== */
+.rainbow-frame {
+  background: linear-gradient(135deg,
+    #FF85B3 0%, #FFD93D 20%, #4ADE80 40%,
+    #60A5FA 60%, #C084FC 80%, #FF85B3 100%);
+  background-size: 300% 300%;
+  animation: rainbow-shift 5s ease infinite;
+  border-radius: 20px;
+  padding: 3px;
+  box-shadow: 0 8px 32px rgba(255,133,179,0.22), 0 4px 16px rgba(0,0,0,0.07);
+}
+
+/* ===== ゲームボードグリッド ===== */
+.game-board-grid {
+  display: grid;
+  grid-template-columns: repeat(6, var(--cell-size));
+  grid-template-rows: repeat(12, var(--cell-size));
+  gap: 2px;
+}
+
+.puyo-cell {
+  width: var(--cell-size);
+  height: var(--cell-size);
+  border-radius: 50%;
+  transition: transform 0.05s ease;
+  position: relative;
+}
+
+.cell-empty {
+  background: rgba(200, 185, 240, 0.1);
+  border-radius: 8px;
+  border: 1px solid rgba(200, 185, 240, 0.18);
+}
+
+/* ===== レスポンシブ ===== */
+@media (max-width: 768px) {
+  :root { --cell-size: 36px; }
+}
+@media (max-width: 480px) {
+  :root { --cell-size: 28px; }
+  body  { overflow: auto; }
 }
